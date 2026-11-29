@@ -11,6 +11,10 @@ FloatArray = npt.NDArray[np.float64]
 STATE_DIM = 31
 
 
+class InvalidFrameError(ValueError):
+    """A frame that does not fit the joint layout or the episode's timeline."""
+
+
 @dataclass(frozen=True)
 class Frame:
     """The robot's joint values at one moment of an episode."""
@@ -21,9 +25,11 @@ class Frame:
     def __post_init__(self) -> None:
         """Refuse a state that does not fit the joint layout or is not a real number."""
         if self.state.shape != (STATE_DIM,):
-            raise ValueError(f"expected {STATE_DIM} joint values, got shape {self.state.shape}")
+            raise InvalidFrameError(
+                f"expected {STATE_DIM} joint values, got shape {self.state.shape}"
+            )
         if not (np.isfinite(self.t) and np.all(np.isfinite(self.state))):
-            raise ValueError("time and joint values must be finite (no NaN, no infinity)")
+            raise InvalidFrameError("time and joint values must be finite (no NaN, no infinity)")
 
 
 class FrameBuffer:
@@ -36,7 +42,7 @@ class FrameBuffer:
     def append(self, frame: Frame) -> None:
         """Add the next frame; it must be later than the last one."""
         if self._frames and frame.t <= self._frames[-1].t:
-            raise ValueError(f"time must move forward: {self._frames[-1].t} then {frame.t}")
+            raise InvalidFrameError(f"time must move forward: {self._frames[-1].t} then {frame.t}")
         self._frames.append(frame)
 
     def __len__(self) -> int:

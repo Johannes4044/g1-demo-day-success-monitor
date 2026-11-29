@@ -1,7 +1,7 @@
 import pytest
 from builders import frame
 
-from success_monitor.frame import FrameBuffer
+from success_monitor.frame import FrameBuffer, InvalidFrameError
 
 pytestmark = pytest.mark.unit
 
@@ -10,7 +10,7 @@ pytestmark = pytest.mark.unit
 def test_a_frame_that_does_not_move_time_forward_is_rejected(next_t: float) -> None:
     buffer = FrameBuffer()
     buffer.append(frame(1.0))
-    with pytest.raises(ValueError, match="time"):
+    with pytest.raises(InvalidFrameError, match="time"):
         buffer.append(frame(next_t))
 
 
