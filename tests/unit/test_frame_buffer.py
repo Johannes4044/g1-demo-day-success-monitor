@@ -23,3 +23,10 @@ def test_a_buffer_returns_its_times_and_states_as_arrays() -> None:
     assert buffer.times().tolist() == [0.0, 0.5]
     assert buffer.states().shape == (2, 31)
     assert buffer.states()[:, 0].tolist() == [1.0, 2.0]
+
+
+def test_an_empty_buffer_has_empty_arrays_of_the_right_shape() -> None:
+    buffer = FrameBuffer()
+
+    assert buffer.times().shape == (0,)
+    assert buffer.states().shape == (0, 31)
