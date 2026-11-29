@@ -12,3 +12,14 @@ def test_a_frame_that_does_not_move_time_forward_is_rejected(next_t: float) -> N
     buffer.append(frame(1.0))
     with pytest.raises(ValueError, match="time"):
         buffer.append(frame(next_t))
+
+
+def test_a_buffer_returns_its_times_and_states_as_arrays() -> None:
+    buffer = FrameBuffer()
+    buffer.append(frame(0.0, value=1.0))
+    buffer.append(frame(0.5, value=2.0))
+
+    assert len(buffer) == 2
+    assert buffer.times().tolist() == [0.0, 0.5]
+    assert buffer.states().shape == (2, 31)
+    assert buffer.states()[:, 0].tolist() == [1.0, 2.0]

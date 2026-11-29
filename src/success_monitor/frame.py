@@ -38,3 +38,15 @@ class FrameBuffer:
         if self._frames and frame.t <= self._frames[-1].t:
             raise ValueError(f"time must move forward: {self._frames[-1].t} then {frame.t}")
         self._frames.append(frame)
+
+    def __len__(self) -> int:
+        """How many frames the buffer holds."""
+        raise NotImplementedError
+
+    def times(self) -> FloatArray:
+        """The frames' times, shape (n,)."""
+        raise NotImplementedError
+
+    def states(self) -> FloatArray:
+        """The frames' joint values, shape (n, 31)."""
+        raise NotImplementedError
