@@ -7,17 +7,20 @@ import numpy.typing as npt
 
 FloatArray = npt.NDArray[np.float64]
 
+# Slots of the G1's state vector: 14 arm, 12 hand and 2 head joints, then 3 base velocities.
+STATE_DIM = 31
+
 
 @dataclass(frozen=True)
 class Frame:
-    """The robot's 31 joint values at one moment of an episode."""
+    """The robot's joint values at one moment of an episode."""
 
     t: float
     state: FloatArray
 
     def __post_init__(self) -> None:
         """Refuse a state that does not fit the joint layout or is not a real number."""
-        if self.state.shape != (31,):
-            raise ValueError(f"expected 31 joint values, got shape {self.state.shape}")
+        if self.state.shape != (STATE_DIM,):
+            raise ValueError(f"expected {STATE_DIM} joint values, got shape {self.state.shape}")
         if not (np.isfinite(self.t) and np.all(np.isfinite(self.state))):
             raise ValueError("time and joint values must be finite (no NaN, no infinity)")
