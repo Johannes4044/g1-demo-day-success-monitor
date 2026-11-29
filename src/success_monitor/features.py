@@ -3,4 +3,5 @@
 
 def arm_columns(arm: str) -> list[int]:
     """State columns of the arm and hand that do the task."""
-    return [0, 1, 2, 3, 4, 5, 6, 14, 15, 16, 17, 18, 19]
+    arm_start, hand_start = (0, 14) if arm == "left" else (7, 20)
+    return [*range(arm_start, arm_start + 7), *range(hand_start, hand_start + 6)]
