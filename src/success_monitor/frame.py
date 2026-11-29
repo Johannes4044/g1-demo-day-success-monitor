@@ -41,12 +41,12 @@ class FrameBuffer:
 
     def __len__(self) -> int:
         """How many frames the buffer holds."""
-        raise NotImplementedError
+        return len(self._frames)
 
     def times(self) -> FloatArray:
         """The frames' times, shape (n,)."""
-        raise NotImplementedError
+        return np.array([f.t for f in self._frames], dtype=np.float64)
 
     def states(self) -> FloatArray:
         """The frames' joint values, shape (n, 31)."""
-        raise NotImplementedError
+        return np.array([f.state for f in self._frames], dtype=np.float64).reshape(-1, STATE_DIM)
