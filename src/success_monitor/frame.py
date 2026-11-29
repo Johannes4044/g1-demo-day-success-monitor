@@ -14,3 +14,8 @@ class Frame:
 
     t: float
     state: FloatArray
+
+    def __post_init__(self) -> None:
+        """Refuse a state that does not have one value per joint slot."""
+        if self.state.shape != (31,):
+            raise ValueError(f"expected 31 joint values, got shape {self.state.shape}")
