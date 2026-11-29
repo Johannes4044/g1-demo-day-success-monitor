@@ -29,6 +29,12 @@ class Frame:
 class FrameBuffer:
     """The frames of one episode so far, in time order."""
 
+    def __init__(self) -> None:
+        """Start empty."""
+        self._frames: list[Frame] = []
+
     def append(self, frame: Frame) -> None:
-        """Add the next frame."""
-        raise NotImplementedError
+        """Add the next frame; it must be later than the last one."""
+        if self._frames and frame.t <= self._frames[-1].t:
+            raise ValueError(f"time must move forward: {self._frames[-1].t} then {frame.t}")
+        self._frames.append(frame)
