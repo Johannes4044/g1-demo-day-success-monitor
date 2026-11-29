@@ -24,3 +24,11 @@ class Frame:
             raise ValueError(f"expected {STATE_DIM} joint values, got shape {self.state.shape}")
         if not (np.isfinite(self.t) and np.all(np.isfinite(self.state))):
             raise ValueError("time and joint values must be finite (no NaN, no infinity)")
+
+
+class FrameBuffer:
+    """The frames of one episode so far, in time order."""
+
+    def append(self, frame: Frame) -> None:
+        """Add the next frame."""
+        raise NotImplementedError
