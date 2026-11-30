@@ -1,0 +1,12 @@
+import pytest
+
+from success_monitor.verdict import judge
+
+pytestmark = pytest.mark.unit
+
+
+def test_a_confident_success_guess_on_a_successful_episode_agrees() -> None:
+    verdict = judge(probability=0.8, actual_success=True)
+
+    assert verdict.predicted_success
+    assert verdict.agrees
