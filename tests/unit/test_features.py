@@ -1,8 +1,12 @@
 import numpy as np
 import pytest
 from builders import states, times
+from hypothesis import given
+from hypothesis import strategies as st
+from hypothesis.extra.numpy import arrays
 
 from success_monitor.features import arm_columns, prefix_features
+from success_monitor.frame import FloatArray
 
 pytestmark = pytest.mark.unit
 
@@ -43,3 +47,18 @@ def test_the_idle_arm_does_not_change_the_features() -> None:
     assert prefix_features(times(5), quiet, "left") == pytest.approx(
         prefix_features(times(5), busy, "left")
     )
+
+
+@given(
+    joint_values=arrays(
+        np.float64,
+        st.tuples(st.integers(1, 40), st.just(31)),
+        elements=st.floats(-10, 10),
+    ),
+    arm=st.sampled_from(["left", "right"]),
+)
+def test_any_finite_prefix_gives_66_finite_features(joint_values: FloatArray, arm: str) -> None:
+    features = prefix_features(times(len(joint_values)), joint_values, arm)
+
+    assert features.shape == (66,)
+    assert np.all(np.isfinite(features))
