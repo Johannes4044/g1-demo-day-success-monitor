@@ -34,3 +34,12 @@ def test_each_active_joint_is_summarised_by_mean_std_min_max_and_last_value() ->
     assert features[1 + 2 * joints] == pytest.approx(1.0)  # min
     assert features[1 + 3 * joints] == pytest.approx(3.0)  # max
     assert features[1 + 4 * joints] == pytest.approx(3.0)  # last
+
+
+def test_the_idle_arm_does_not_change_the_features() -> None:
+    quiet, busy = states(5), states(5)
+    busy[:, 7:14] = 2.0  # the right arm moves; the left one does the task
+
+    assert prefix_features(times(5), quiet, "left") == pytest.approx(
+        prefix_features(times(5), busy, "left")
+    )
