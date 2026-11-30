@@ -25,3 +25,8 @@ def prefix_features(times: FloatArray, states: FloatArray, arm: Arm) -> FloatArr
             joints[-1],
         ]
     )
+
+
+def prefix_ends(times: FloatArray, interval: float) -> list[int]:
+    """Where an episode is cut into prefixes, as end indices (exclusive)."""
+    raise NotImplementedError

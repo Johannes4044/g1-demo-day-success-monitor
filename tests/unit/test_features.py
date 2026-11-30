@@ -6,7 +6,7 @@ from hypothesis import strategies as st
 from hypothesis.extra.numpy import arrays
 
 from success_monitor.arm import Arm
-from success_monitor.features import prefix_features
+from success_monitor.features import prefix_ends, prefix_features
 from success_monitor.frame import FloatArray
 
 pytestmark = pytest.mark.unit
@@ -60,3 +60,16 @@ def test_any_finite_prefix_gives_66_finite_features(joint_values: FloatArray, ar
 def test_an_empty_prefix_has_no_features() -> None:
     with pytest.raises(ValueError, match="empty"):
         prefix_features(times(0), states(0), Arm.LEFT)
+
+
+def test_an_episode_is_cut_at_the_first_frame_of_every_second_and_at_its_end() -> None:
+    # 70 frames at 30 fps: 0.0 ... 2.3 s; frames 30 and 60 are the first at 1 s and 2 s
+    assert prefix_ends(times(70), interval=1.0) == [31, 61, 70]
+
+
+def test_an_episode_that_ends_on_a_cut_is_not_cut_twice() -> None:
+    assert prefix_ends(np.array([0.0, 0.5, 1.0, 1.5, 2.0]), interval=1.0) == [3, 5]
+
+
+def test_an_episode_shorter_than_one_interval_is_one_prefix() -> None:
+    assert prefix_ends(times(10), interval=1.0) == [10]
