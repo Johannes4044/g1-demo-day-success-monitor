@@ -10,3 +10,17 @@ def test_a_confident_success_guess_on_a_successful_episode_agrees() -> None:
 
     assert verdict.predicted_success
     assert verdict.agrees
+
+
+def test_a_confident_success_guess_on_a_failed_episode_disagrees() -> None:
+    verdict = judge(probability=0.8, actual_success=False)
+
+    assert verdict.predicted_success
+    assert not verdict.agrees
+
+
+def test_a_confident_failure_guess_on_a_failed_episode_agrees() -> None:
+    verdict = judge(probability=0.2, actual_success=False)
+
+    assert not verdict.predicted_success
+    assert verdict.agrees
