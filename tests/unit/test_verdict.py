@@ -28,3 +28,7 @@ def test_a_confident_failure_guess_on_a_failed_episode_agrees() -> None:
 
 def test_exactly_one_half_counts_as_predicting_success() -> None:
     assert judge(probability=0.5, actual_success=True).predicted_success
+
+
+def test_a_stricter_threshold_turns_the_same_probability_into_a_failure_guess() -> None:
+    assert not judge(probability=0.6, actual_success=True, threshold=0.7).predicted_success

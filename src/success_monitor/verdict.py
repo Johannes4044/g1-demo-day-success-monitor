@@ -2,6 +2,9 @@
 
 from dataclasses import dataclass
 
+# A probability at or above this predicts success.
+DEFAULT_THRESHOLD = 0.5
+
 
 @dataclass(frozen=True)
 class Verdict:
@@ -17,6 +20,8 @@ class Verdict:
         return self.predicted_success == self.actual_success
 
 
-def judge(probability: float, actual_success: bool) -> Verdict:
+def judge(
+    probability: float, actual_success: bool, threshold: float = DEFAULT_THRESHOLD
+) -> Verdict:
     """Turn a success probability and the true outcome into a verdict."""
-    return Verdict(probability, probability >= 0.5, actual_success)
+    return Verdict(probability, probability >= threshold, actual_success)
