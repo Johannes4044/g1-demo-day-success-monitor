@@ -5,6 +5,9 @@ import numpy as np
 from success_monitor.arm import ARM_JOINTS, HAND_JOINTS, Arm
 from success_monitor.frame import FloatArray
 
+# Two times closer than this are the same moment: 0.1 * 3 is 0.30000000000000004, not 0.3.
+TIME_TOLERANCE_S = 1e-9
+
 STATISTICS = ("mean", "std", "min", "max", "last")
 FEATURE_NAMES = ["seconds"] + [
     f"{statistic}_{kind}{index}"
@@ -43,11 +46,11 @@ def prefix_ends(times: FloatArray, interval: float) -> list[int]:
     model is trained on the same prefixes it later sees.
     """
     ends = []
-    cut = interval
-    while cut <= times[-1]:
+    k = 1
+    while (cut := k * interval - TIME_TOLERANCE_S) <= times[-1]:
         first_at_or_after = int(np.searchsorted(times, cut, side="left"))
         ends.append(first_at_or_after + 1)
-        cut += interval
+        k += 1
     if not ends or ends[-1] != len(times):
         ends.append(len(times))
     return ends
