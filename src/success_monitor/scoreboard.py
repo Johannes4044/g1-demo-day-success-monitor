@@ -14,5 +14,9 @@ class Scoreboard:
     classifier_correct: int = 0
 
     def record(self, verdict: Verdict) -> "Scoreboard":
-        """The scoreboard after one more episode."""
-        raise NotImplementedError
+        """The scoreboard after one more episode; this one is left unchanged."""
+        return Scoreboard(
+            episodes=self.episodes + 1,
+            robot_successes=self.robot_successes + verdict.actual_success,
+            classifier_correct=self.classifier_correct + verdict.agrees,
+        )
