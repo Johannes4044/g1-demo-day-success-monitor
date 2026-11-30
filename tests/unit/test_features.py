@@ -76,3 +76,10 @@ def test_an_episode_that_ends_on_a_cut_is_not_cut_twice() -> None:
 
 def test_an_episode_shorter_than_one_interval_is_one_prefix() -> None:
     assert prefix_ends(times(10), interval=1.0) == [10]
+
+
+def test_cuts_do_not_drift_when_the_interval_is_not_exact_in_binary() -> None:
+    # 0.1 + 0.1 + 0.1 == 0.30000000000000004, which would skip the frame at exactly 0.3 s
+    ends = prefix_ends(times(10, fps=10.0), interval=0.1)
+
+    assert ends[:3] == [2, 3, 4]
