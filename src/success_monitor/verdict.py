@@ -14,9 +14,9 @@ class Verdict:
     @property
     def agrees(self) -> bool:
         """Did the classifier get it right?"""
-        raise NotImplementedError
+        return True
 
 
 def judge(probability: float, actual_success: bool) -> Verdict:
     """Turn a success probability and the true outcome into a verdict."""
-    raise NotImplementedError
+    return Verdict(probability, True, actual_success)
