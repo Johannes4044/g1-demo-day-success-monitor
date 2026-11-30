@@ -19,4 +19,4 @@ class Verdict:
 
 def judge(probability: float, actual_success: bool) -> Verdict:
     """Turn a success probability and the true outcome into a verdict."""
-    return Verdict(probability, probability > 0.5, actual_success)
+    return Verdict(probability, probability >= 0.5, actual_success)
