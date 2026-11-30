@@ -55,3 +55,8 @@ def test_any_finite_prefix_gives_66_finite_features(joint_values: FloatArray, ar
 
     assert features.shape == (66,)
     assert np.all(np.isfinite(features))
+
+
+def test_an_empty_prefix_has_no_features() -> None:
+    with pytest.raises(ValueError, match="empty"):
+        prefix_features(times(0), states(0), Arm.LEFT)
