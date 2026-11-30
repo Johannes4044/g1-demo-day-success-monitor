@@ -1,5 +1,7 @@
 """Turn the first seconds of an episode into one row of numbers a model can learn from."""
 
+import numpy as np
+
 from success_monitor.frame import FloatArray
 
 
@@ -11,4 +13,4 @@ def arm_columns(arm: str) -> list[int]:
 
 def prefix_features(times: FloatArray, states: FloatArray, arm: str) -> FloatArray:
     """Summarise the frames seen so far."""
-    raise NotImplementedError
+    return np.array([times[-1]])
