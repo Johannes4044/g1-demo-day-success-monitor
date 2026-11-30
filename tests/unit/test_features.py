@@ -6,7 +6,7 @@ from hypothesis import strategies as st
 from hypothesis.extra.numpy import arrays
 
 from success_monitor.arm import Arm
-from success_monitor.features import prefix_ends, prefix_features
+from success_monitor.features import FEATURE_NAMES, prefix_ends, prefix_features
 from success_monitor.frame import FloatArray
 
 pytestmark = pytest.mark.unit
@@ -25,7 +25,8 @@ def test_each_active_joint_is_summarised_by_mean_std_min_max_and_last_value() ->
     features = prefix_features(times(3), joint_values, Arm.LEFT)
 
     joints = 13
-    assert len(features) == 1 + 5 * joints
+    assert len(features) == len(FEATURE_NAMES) == 1 + 5 * joints
+    assert FEATURE_NAMES[1] == "mean_arm0"
     assert features[1 + 0 * joints] == pytest.approx(2.0)  # mean
     assert features[1 + 1 * joints] == pytest.approx(np.std([1.0, 2.0, 3.0]))
     assert features[1 + 2 * joints] == pytest.approx(1.0)  # min
@@ -50,10 +51,12 @@ def test_the_idle_arm_does_not_change_the_features() -> None:
     ),
     arm=st.sampled_from(Arm),
 )
-def test_any_finite_prefix_gives_66_finite_features(joint_values: FloatArray, arm: Arm) -> None:
+def test_any_finite_prefix_gives_one_finite_value_per_feature_name(
+    joint_values: FloatArray, arm: Arm
+) -> None:
     features = prefix_features(times(len(joint_values)), joint_values, arm)
 
-    assert features.shape == (66,)
+    assert features.shape == (len(FEATURE_NAMES),)
     assert np.all(np.isfinite(features))
 
 

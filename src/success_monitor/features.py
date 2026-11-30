@@ -2,15 +2,23 @@
 
 import numpy as np
 
-from success_monitor.arm import Arm
+from success_monitor.arm import ARM_JOINTS, HAND_JOINTS, Arm
 from success_monitor.frame import FloatArray
+
+STATISTICS = ("mean", "std", "min", "max", "last")
+FEATURE_NAMES = ["seconds"] + [
+    f"{statistic}_{kind}{index}"
+    for statistic in STATISTICS
+    for kind, count in (("arm", ARM_JOINTS), ("hand", HAND_JOINTS))
+    for index in range(count)
+]
 
 
 def prefix_features(times: FloatArray, states: FloatArray, arm: Arm) -> FloatArray:
     """Summarise the frames seen so far.
 
-    Returns the time since the start, then, for each joint of the active arm and hand, its
-    mean, standard deviation, minimum, maximum and latest value.
+    Returns one value per entry of FEATURE_NAMES: the time since the start, then each of the
+    STATISTICS for every joint of the active arm and hand.
     """
     if len(times) == 0:
         raise ValueError("an empty prefix has no features")
