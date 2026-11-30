@@ -12,6 +12,8 @@ def prefix_features(times: FloatArray, states: FloatArray, arm: Arm) -> FloatArr
     Returns the time since the start, then, for each joint of the active arm and hand, its
     mean, standard deviation, minimum, maximum and latest value.
     """
+    if len(times) == 0:
+        raise ValueError("an empty prefix has no features")
     joints = states[:, arm.columns]
     return np.concatenate(
         [
