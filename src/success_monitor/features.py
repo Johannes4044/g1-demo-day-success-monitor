@@ -12,5 +12,19 @@ def arm_columns(arm: str) -> list[int]:
 
 
 def prefix_features(times: FloatArray, states: FloatArray, arm: str) -> FloatArray:
-    """Summarise the frames seen so far."""
-    return np.array([times[-1]])
+    """Summarise the frames seen so far.
+
+    Returns the time since the start, then, for each joint of the active arm and hand, its
+    mean, standard deviation, minimum, maximum and latest value.
+    """
+    joints = states[:, arm_columns(arm)]
+    return np.concatenate(
+        [
+            [times[-1]],
+            joints.mean(axis=0),
+            joints.std(axis=0),
+            joints.min(axis=0),
+            joints.max(axis=0),
+            joints[-1],
+        ]
+    )
