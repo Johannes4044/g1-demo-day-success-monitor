@@ -24,3 +24,7 @@ def test_a_confident_failure_guess_on_a_failed_episode_agrees() -> None:
 
     assert not verdict.predicted_success
     assert verdict.agrees
+
+
+def test_exactly_one_half_counts_as_predicting_success() -> None:
+    assert judge(probability=0.5, actual_success=True).predicted_success
