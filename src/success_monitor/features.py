@@ -28,5 +28,18 @@ def prefix_features(times: FloatArray, states: FloatArray, arm: Arm) -> FloatArr
 
 
 def prefix_ends(times: FloatArray, interval: float) -> list[int]:
-    """Where an episode is cut into prefixes, as end indices (exclusive)."""
-    raise NotImplementedError
+    """Where an episode is cut into prefixes, as end indices (exclusive).
+
+    One cut includes the first frame at or after each whole multiple of `interval`; the last
+    cut is the whole episode. This is exactly where LiveMonitor asks for a prediction, so a
+    model is trained on the same prefixes it later sees.
+    """
+    ends = []
+    cut = interval
+    while cut <= times[-1]:
+        first_at_or_after = int(np.searchsorted(times, cut, side="left"))
+        ends.append(first_at_or_after + 1)
+        cut += interval
+    if not ends or ends[-1] != len(times):
+        ends.append(len(times))
+    return ends
