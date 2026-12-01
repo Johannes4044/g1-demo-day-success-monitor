@@ -2,9 +2,12 @@ from unittest.mock import Mock
 
 import numpy as np
 import pytest
-from builders import StubPredictor
+from builders import RecordingPredictor, StubPredictor, times
+from hypothesis import given
+from hypothesis import strategies as st
 
 from success_monitor.arm import Arm
+from success_monitor.features import prefix_ends, prefix_features
 from success_monitor.monitor import LiveMonitor
 
 pytestmark = pytest.mark.unit
@@ -71,3 +74,30 @@ def test_finish_judges_the_whole_episode_and_starts_a_new_one() -> None:
 
     assert (verdict.probability, verdict.predicted_success, verdict.agrees) == (0.9, True, False)
     assert monitor.on_frame(0.0, np.zeros(31)) is None  # time may start again from 0
+
+
+@given(
+    frames=st.integers(1, 200),
+    fps=st.sampled_from([10.0, 15.0, 30.0, 50.0]),
+    interval=st.sampled_from([0.1, 0.5, 1.0]),
+    seed=st.integers(0, 1000),
+)
+def test_the_monitor_sees_exactly_the_prefixes_a_model_is_trained_on(
+    frames: int, fps: float, interval: float, seed: int
+) -> None:
+    joint_values = np.random.default_rng(seed).normal(size=(frames, 31))
+    frame_times = times(frames, fps)
+    predictor = RecordingPredictor()
+    monitor = LiveMonitor(predictor, Arm.RIGHT, interval=interval)
+
+    for t, state in zip(frame_times, joint_values, strict=True):
+        monitor.on_frame(t, state)
+    monitor.finish(actual_success=True)
+
+    expected = [
+        prefix_features(frame_times[:end], joint_values[:end], Arm.RIGHT)
+        for end in prefix_ends(frame_times, interval)
+    ]
+    assert len(predictor.seen) == len(expected)
+    for seen, wanted in zip(predictor.seen, expected, strict=True):
+        np.testing.assert_allclose(seen, wanted)

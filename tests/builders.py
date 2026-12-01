@@ -34,3 +34,15 @@ class StubPredictor:
         answer = self.answers[min(self.calls, len(self.answers) - 1)]
         self.calls += 1
         return answer
+
+
+@dataclass
+class RecordingPredictor:
+    """A predictor that remembers every feature row it was shown."""
+
+    seen: list[FloatArray] = field(default_factory=list)
+
+    def probability(self, features: FloatArray) -> float:
+        """Remember the row; always 0.5."""
+        self.seen.append(features)
+        return 0.5
