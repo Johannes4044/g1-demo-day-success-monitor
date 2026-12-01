@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+
 import numpy as np
 import pytest
 from builders import StubPredictor
@@ -16,3 +18,14 @@ def test_there_is_no_prediction_during_the_first_second() -> None:
     predictions = [monitor.on_frame(i / FPS, np.zeros(31)) for i in range(30)]
 
     assert predictions == [None] * 30
+
+
+def test_the_predictor_is_asked_once_per_second_not_once_per_frame() -> None:
+    predictor = Mock(spec=StubPredictor)
+    predictor.probability.return_value = 0.5
+    monitor = LiveMonitor(predictor, Arm.LEFT)
+
+    for i in range(90):  # 0.0 ... 2.97 s
+        monitor.on_frame(i / FPS, np.zeros(31))
+
+    assert predictor.probability.call_count == 2  # at 1 s and at 2 s
