@@ -10,7 +10,7 @@ from success_monitor.features import TIME_TOLERANCE_S, prefix_features
 from success_monitor.frame import Frame, FrameBuffer
 from success_monitor.predictor import Predictor
 from success_monitor.smoothing import smooth
-from success_monitor.verdict import Verdict
+from success_monitor.verdict import Verdict, judge
 
 PREDICTION_INTERVAL_S = 1.0
 SMOOTHING_WEIGHT = 0.5  # a new prediction counts half; the history the other half
@@ -53,8 +53,19 @@ class LiveMonitor:
         return self._predict(t)
 
     def finish(self, actual_success: bool) -> Verdict:
-        """Judge the whole episode against the true outcome, then get ready for the next."""
-        raise NotImplementedError
+        """Judge the whole episode against the true outcome, then get ready for the next.
+
+        The verdict uses the predictor's answer for the complete episode, not the smoothed
+        curve: the model was trained on that exact prefix.
+        """
+        verdict = judge(self._predictor.probability(self._features()), actual_success)
+        self._start_episode()
+        return verdict
+
+    def _start_episode(self) -> None:
+        self._buffer = FrameBuffer()
+        self._next_cut = 1
+        self._smoothed = None
 
     def _cut_time(self) -> float:
         return self._next_cut * self._interval - TIME_TOLERANCE_S
