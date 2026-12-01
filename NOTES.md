@@ -7,3 +7,11 @@ Why things are the way they are, one entry per decision.
   watch a live simulation, a recorded episode or, later, the real robot.
 - **Arm as an enum.** With a plain string, `arm_columns("up")` quietly returned the right
   arm's columns. `Arm("up")` raises instead, at the point where the file is read.
+- **One rule for where an episode is cut.** Training cuts recorded episodes with
+  `prefix_ends`; the live monitor decides on its own, frame by frame, when a prediction is
+  due. If the two disagreed, the model would be judged on inputs it never saw in training
+  (training/serving skew). A Hypothesis test runs both on random episodes and demands the same
+  feature rows. On its first run it found a case: an episode that ends exactly on a cut was
+  judged twice, once live and once in `finish`. `finish` now reuses that answer.
+- **Floating-point time.** `3 * 0.1` is `0.30000000000000004`. Comparing cut times exactly
+  skipped the frame at 0.3 s; both sides now compare with `TIME_TOLERANCE_S`.
