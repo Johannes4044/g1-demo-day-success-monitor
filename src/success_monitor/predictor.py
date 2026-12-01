@@ -24,6 +24,8 @@ class BaseRatePredictor:
     @classmethod
     def fit(cls, labels: Sequence[bool]) -> "BaseRatePredictor":
         """Learn the success rate from training labels."""
+        if not labels:
+            raise ValueError("no labels to learn a success rate from")
         return cls(sum(labels) / len(labels))
 
     def probability(self, features: FloatArray) -> float:
