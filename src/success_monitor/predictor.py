@@ -1,0 +1,31 @@
+"""What turns the features of a prefix into a success probability."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Protocol
+
+from success_monitor.frame import FloatArray
+
+
+class Predictor(Protocol):
+    """Anything with this method can drive a LiveMonitor."""
+
+    def probability(self, features: FloatArray) -> float:
+        """How likely the episode is to succeed, between 0 and 1."""
+        ...
+
+
+@dataclass(frozen=True)
+class BaseRatePredictor:
+    """The benchmark: always the share of successful episodes seen in training."""
+
+    success_rate: float
+
+    @classmethod
+    def fit(cls, labels: Sequence[bool]) -> "BaseRatePredictor":
+        """Learn the success rate from training labels."""
+        raise NotImplementedError
+
+    def probability(self, features: FloatArray) -> float:
+        """The same answer for every episode."""
+        raise NotImplementedError
