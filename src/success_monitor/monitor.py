@@ -9,6 +9,7 @@ from success_monitor.arm import Arm
 from success_monitor.features import TIME_TOLERANCE_S, prefix_features
 from success_monitor.frame import Frame, FrameBuffer
 from success_monitor.predictor import Predictor
+from success_monitor.smoothing import smooth
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ class LiveMonitor:
         self._arm = arm
         self._buffer = FrameBuffer()
         self._next_cut = 1
+        self._smoothed: float | None = None
 
     def on_frame(self, t: float, state: npt.ArrayLike) -> Prediction | None:
         """Take the next frame; return a prediction when one is due."""
@@ -39,4 +41,5 @@ class LiveMonitor:
             self._next_cut += 1
         features = prefix_features(self._buffer.times(), self._buffer.states(), self._arm)
         raw = self._predictor.probability(features)
-        return Prediction(t, raw, raw)
+        self._smoothed = smooth(self._smoothed, raw, 0.5)
+        return Prediction(t, self._smoothed, raw)
