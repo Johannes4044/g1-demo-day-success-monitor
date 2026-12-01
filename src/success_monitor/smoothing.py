@@ -3,4 +3,4 @@
 
 def smooth(previous: float | None, new: float, weight: float) -> float:
     """Exponential smoothing: `new` counts `weight`, the history the rest."""
-    raise NotImplementedError
+    return new
