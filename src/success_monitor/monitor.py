@@ -6,6 +6,7 @@ import numpy as np
 import numpy.typing as npt
 
 from success_monitor.arm import Arm
+from success_monitor.features import TIME_TOLERANCE_S, prefix_features
 from success_monitor.frame import Frame, FrameBuffer
 from success_monitor.predictor import Predictor
 
@@ -27,8 +28,15 @@ class LiveMonitor:
         self._predictor = predictor
         self._arm = arm
         self._buffer = FrameBuffer()
+        self._next_cut = 1
 
     def on_frame(self, t: float, state: npt.ArrayLike) -> Prediction | None:
         """Take the next frame; return a prediction when one is due."""
         self._buffer.append(Frame(t, np.asarray(state, dtype=np.float64)))
-        return None
+        if t < self._next_cut * 1.0 - TIME_TOLERANCE_S:
+            return None
+        while self._next_cut * 1.0 - TIME_TOLERANCE_S <= t:
+            self._next_cut += 1
+        features = prefix_features(self._buffer.times(), self._buffer.states(), self._arm)
+        raw = self._predictor.probability(features)
+        return Prediction(t, raw, raw)
