@@ -40,9 +40,7 @@ class LiveMonitor:
         self._arm = arm
         self._interval = interval
         self._smoothing_weight = smoothing_weight
-        self._buffer = FrameBuffer()
-        self._next_cut = 1
-        self._smoothed: float | None = None
+        self._start_episode()
 
     def on_frame(self, t: float, state: npt.ArrayLike) -> Prediction | None:
         """Take the next frame; return a prediction when one is due."""
@@ -63,9 +61,9 @@ class LiveMonitor:
         return verdict
 
     def _start_episode(self) -> None:
-        self._buffer = FrameBuffer()
-        self._next_cut = 1
-        self._smoothed = None
+        self._buffer: FrameBuffer = FrameBuffer()
+        self._next_cut: int = 1
+        self._smoothed: float | None = None
 
     def _cut_time(self) -> float:
         return self._next_cut * self._interval - TIME_TOLERANCE_S
