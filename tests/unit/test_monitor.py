@@ -29,3 +29,13 @@ def test_the_predictor_is_asked_once_per_second_not_once_per_frame() -> None:
         monitor.on_frame(i / FPS, np.zeros(31))
 
     assert predictor.probability.call_count == 2  # at 1 s and at 2 s
+
+
+def test_a_prediction_carries_the_smoothed_and_the_raw_probability() -> None:
+    monitor = LiveMonitor(StubPredictor(answers=[0.2, 0.8]), Arm.LEFT)
+
+    predictions = [monitor.on_frame(i / FPS, np.zeros(31)) for i in range(61)]
+    first, second = (p for p in predictions if p is not None)
+
+    assert (first.t, first.probability, first.raw) == pytest.approx((1.0, 0.2, 0.2))
+    assert (second.t, second.probability, second.raw) == pytest.approx((2.0, 0.5, 0.8))
