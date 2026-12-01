@@ -2,9 +2,11 @@
 
 from dataclasses import dataclass
 
+import numpy as np
 import numpy.typing as npt
 
 from success_monitor.arm import Arm
+from success_monitor.frame import Frame, FrameBuffer
 from success_monitor.predictor import Predictor
 
 
@@ -22,7 +24,11 @@ class LiveMonitor:
 
     def __init__(self, predictor: Predictor, arm: Arm) -> None:
         """Watch episodes in which `arm` does the task."""
+        self._predictor = predictor
+        self._arm = arm
+        self._buffer = FrameBuffer()
 
     def on_frame(self, t: float, state: npt.ArrayLike) -> Prediction | None:
         """Take the next frame; return a prediction when one is due."""
-        raise NotImplementedError
+        self._buffer.append(Frame(t, np.asarray(state, dtype=np.float64)))
+        return None
