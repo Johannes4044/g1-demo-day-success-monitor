@@ -56,7 +56,10 @@ class LiveMonitor:
         The verdict uses the predictor's answer for the complete episode, not the smoothed
         curve: the model was trained on that exact prefix.
         """
-        verdict = judge(self._predictor.probability(self._features()), actual_success)
+        if self._last_raw is None or self._last_raw[0] != len(self._buffer):
+            self._ask_predictor()
+        assert self._last_raw is not None
+        verdict = judge(self._last_raw[1], actual_success)
         self._start_episode()
         return verdict
 
@@ -64,6 +67,7 @@ class LiveMonitor:
         self._buffer: FrameBuffer = FrameBuffer()
         self._next_cut: int = 1
         self._smoothed: float | None = None
+        self._last_raw: tuple[int, float] | None = None  # (frames it was about, answer)
 
     def _cut_time(self) -> float:
         return self._next_cut * self._interval - TIME_TOLERANCE_S
@@ -77,9 +81,14 @@ class LiveMonitor:
             self._next_cut += 1
 
     def _predict(self, t: float) -> Prediction:
-        raw = self._predictor.probability(self._features())
+        raw = self._ask_predictor()
         self._smoothed = smooth(self._smoothed, raw, self._smoothing_weight)
         return Prediction(t, self._smoothed, raw)
+
+    def _ask_predictor(self) -> float:
+        raw = self._predictor.probability(self._features())
+        self._last_raw = (len(self._buffer), raw)
+        return raw
 
     def _features(self) -> npt.NDArray[np.float64]:
         return prefix_features(self._buffer.times(), self._buffer.states(), self._arm)
