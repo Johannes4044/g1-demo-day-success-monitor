@@ -39,3 +39,24 @@ def test_a_prediction_carries_the_smoothed_and_the_raw_probability() -> None:
 
     assert (first.t, first.probability, first.raw) == pytest.approx((1.0, 0.2, 0.2))
     assert (second.t, second.probability, second.raw) == pytest.approx((2.0, 0.5, 0.8))
+
+
+def test_the_interval_can_be_chosen() -> None:
+    predictor = StubPredictor()
+    monitor = LiveMonitor(predictor, Arm.LEFT, interval=0.5)
+
+    for i in range(30):  # 0.0 ... 0.97 s
+        monitor.on_frame(i / FPS, np.zeros(31))
+
+    assert predictor.calls == 1  # at 0.5 s
+
+
+def test_after_a_gap_in_the_frames_the_monitor_predicts_once_not_once_per_missed_second() -> None:
+    predictor = StubPredictor()
+    monitor = LiveMonitor(predictor, Arm.LEFT)
+
+    monitor.on_frame(0.0, np.zeros(31))
+    monitor.on_frame(3.5, np.zeros(31))
+    monitor.on_frame(3.6, np.zeros(31))
+
+    assert predictor.calls == 1
