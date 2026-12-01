@@ -1,5 +1,7 @@
 """Small helpers that build test data by hand, without files or a simulator."""
 
+from dataclasses import dataclass, field
+
 import numpy as np
 
 from success_monitor.frame import STATE_DIM, FloatArray, Frame
@@ -18,3 +20,17 @@ def states(n: int, value: float = 0.0) -> FloatArray:
 def times(n: int, fps: float = 30.0) -> FloatArray:
     """The timestamps of n frames recorded at `fps`, starting at 0."""
     return np.arange(n) / fps
+
+
+@dataclass
+class StubPredictor:
+    """A predictor with canned answers, given in order; the last one repeats."""
+
+    answers: list[float] = field(default_factory=lambda: [0.5])
+    calls: int = 0
+
+    def probability(self, features: FloatArray) -> float:
+        """The next canned answer."""
+        answer = self.answers[min(self.calls, len(self.answers) - 1)]
+        self.calls += 1
+        return answer
