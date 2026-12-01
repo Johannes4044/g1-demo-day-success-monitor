@@ -10,6 +10,7 @@ from success_monitor.features import TIME_TOLERANCE_S, prefix_features
 from success_monitor.frame import Frame, FrameBuffer
 from success_monitor.predictor import Predictor
 from success_monitor.smoothing import smooth
+from success_monitor.verdict import Verdict
 
 PREDICTION_INTERVAL_S = 1.0
 SMOOTHING_WEIGHT = 0.5  # a new prediction counts half; the history the other half
@@ -50,6 +51,10 @@ class LiveMonitor:
             return None
         self._skip_cuts_up_to(t)
         return self._predict(t)
+
+    def finish(self, actual_success: bool) -> Verdict:
+        """Judge the whole episode against the true outcome, then get ready for the next."""
+        raise NotImplementedError
 
     def _cut_time(self) -> float:
         return self._next_cut * self._interval - TIME_TOLERANCE_S

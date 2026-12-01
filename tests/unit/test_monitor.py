@@ -60,3 +60,14 @@ def test_after_a_gap_in_the_frames_the_monitor_predicts_once_not_once_per_missed
     monitor.on_frame(3.6, np.zeros(31))
 
     assert predictor.calls == 1
+
+
+def test_finish_judges_the_whole_episode_and_starts_a_new_one() -> None:
+    monitor = LiveMonitor(StubPredictor(answers=[0.9]), Arm.LEFT)
+    for i in range(45):
+        monitor.on_frame(i / FPS, np.zeros(31))
+
+    verdict = monitor.finish(actual_success=False)
+
+    assert (verdict.probability, verdict.predicted_success, verdict.agrees) == (0.9, True, False)
+    assert monitor.on_frame(0.0, np.zeros(31)) is None  # time may start again from 0
