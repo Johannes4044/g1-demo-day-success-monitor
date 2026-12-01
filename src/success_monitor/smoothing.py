@@ -3,4 +3,6 @@
 
 def smooth(previous: float | None, new: float, weight: float) -> float:
     """Exponential smoothing: `new` counts `weight`, the history the rest."""
-    return new
+    if previous is None:
+        return new
+    return weight * new + (1 - weight) * previous
