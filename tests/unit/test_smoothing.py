@@ -7,3 +7,7 @@ pytestmark = pytest.mark.unit
 
 def test_the_first_value_passes_through_unchanged() -> None:
     assert smooth(previous=None, new=0.7, weight=0.5) == pytest.approx(0.7)
+
+
+def test_a_later_value_is_blended_with_the_history() -> None:
+    assert smooth(previous=0.2, new=0.8, weight=0.25) == pytest.approx(0.35)
