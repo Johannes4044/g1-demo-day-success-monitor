@@ -6,6 +6,7 @@ import numpy.typing as npt
 from success_monitor.episodes import RecordedEpisode
 from success_monitor.features import prefix_ends, prefix_features
 from success_monitor.frame import FloatArray
+from success_monitor.predictor import SklearnPredictor
 
 
 def prefix_dataset(
@@ -39,3 +40,10 @@ def split_by_episode(
     shuffled = [str(n) for n in np.random.default_rng(seed).permutation(sorted(names))]
     test_count = min(max(round(len(names) * test_fraction), 1), len(names) - 1)
     return sorted(shuffled[test_count:]), sorted(shuffled[:test_count])
+
+
+def train_predictor(
+    episodes: list[RecordedEpisode], interval: float, seed: int
+) -> SklearnPredictor:
+    """Fit a random forest on every prefix of the given episodes."""
+    raise NotImplementedError
