@@ -7,6 +7,8 @@ from typing import Any
 
 import numpy as np
 
+from success_monitor.arm import Arm
+from success_monitor.episodes import RecordedEpisode
 from success_monitor.frame import STATE_DIM, FloatArray, Frame
 
 
@@ -78,3 +80,8 @@ class FakeModel:
     def predict_proba(self, rows: FloatArray) -> FloatArray:
         """The same probabilities for every row."""
         return np.tile(self.probabilities, (len(rows), 1))
+
+
+def episode(name: str, success: bool, value: float = 0.0, frames: int = 75) -> RecordedEpisode:
+    """A left-arm episode, 2.5 s at 30 fps by default, whose joints all hold `value`."""
+    return RecordedEpisode(name, times(frames), states(frames, value), Arm.LEFT, success)
