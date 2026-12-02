@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from success_monitor.frame import FloatArray
 
@@ -31,3 +31,15 @@ class BaseRatePredictor:
     def probability(self, features: FloatArray) -> float:
         """The same answer for every episode."""
         return self.success_rate
+
+
+class SklearnPredictor:
+    """A trained scikit-learn classifier whose classes are True (success) and False."""
+
+    def __init__(self, model: Any) -> None:
+        """Wrap a fitted model with `classes_` and `predict_proba`."""
+        self._model = model
+
+    def probability(self, features: FloatArray) -> float:
+        """The model's probability of the class True for one row of features."""
+        raise NotImplementedError

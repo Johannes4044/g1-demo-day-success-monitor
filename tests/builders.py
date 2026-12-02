@@ -66,3 +66,15 @@ def write_episode(
     meta = {"episode": {"arm": arm}, "outcome": {"success": success}}
     (directory / f"{name}.json").write_text(json.dumps(meta))
     return npz
+
+
+@dataclass
+class FakeModel:
+    """Looks like a fitted scikit-learn classifier; answers with fixed class probabilities."""
+
+    classes_: list[bool]
+    probabilities: list[float]
+
+    def predict_proba(self, rows: FloatArray) -> FloatArray:
+        """The same probabilities for every row."""
+        return np.tile(self.probabilities, (len(rows), 1))
