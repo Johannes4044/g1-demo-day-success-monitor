@@ -4,6 +4,7 @@ import numpy as np
 import numpy.typing as npt
 
 from success_monitor.episodes import RecordedEpisode
+from success_monitor.features import prefix_ends, prefix_features
 from success_monitor.frame import FloatArray
 
 
@@ -14,4 +15,10 @@ def prefix_dataset(
 
     Returns the rows, the labels and, per row, the name of the episode it came from.
     """
-    raise NotImplementedError
+    rows, labels, names = [], [], []
+    for recorded in episodes:
+        for end in prefix_ends(recorded.times, interval):
+            rows.append(prefix_features(recorded.times[:end], recorded.states[:end], recorded.arm))
+            labels.append(recorded.success)
+            names.append(recorded.name)
+    return np.array(rows), np.array(labels), names
