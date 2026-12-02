@@ -56,10 +56,7 @@ class LiveMonitor:
         The verdict uses the predictor's answer for the complete episode, not the smoothed
         curve: the model was trained on that exact prefix.
         """
-        if self._last_raw is None or self._last_raw[0] != len(self._buffer):
-            self._ask_predictor()
-        assert self._last_raw is not None
-        verdict = judge(self._last_raw[1], actual_success)
+        verdict = judge(self._whole_episode_answer(), actual_success)
         self._start_episode()
         return verdict
 
@@ -84,6 +81,11 @@ class LiveMonitor:
         raw = self._ask_predictor()
         self._smoothed = smooth(self._smoothed, raw, self._smoothing_weight)
         return Prediction(t, self._smoothed, raw)
+
+    def _whole_episode_answer(self) -> float:
+        if self._last_raw is not None and self._last_raw[0] == len(self._buffer):
+            return self._last_raw[1]
+        return self._ask_predictor()
 
     def _ask_predictor(self) -> float:
         raw = self._predictor.probability(self._features())
