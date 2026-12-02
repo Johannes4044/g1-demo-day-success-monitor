@@ -23,3 +23,9 @@ def test_a_scikit_learn_model_gives_the_probability_of_success() -> None:
     predictor = SklearnPredictor(FakeModel(classes_=[False, True], probabilities=[0.3, 0.7]))
 
     assert predictor.probability(np.zeros(66)) == pytest.approx(0.7)
+
+
+def test_the_success_column_is_found_by_its_class_not_by_its_position() -> None:
+    predictor = SklearnPredictor(FakeModel(classes_=[True, False], probabilities=[0.7, 0.3]))
+
+    assert predictor.probability(np.zeros(66)) == pytest.approx(0.7)
