@@ -34,3 +34,14 @@ def test_no_episode_is_in_both_train_and_test_and_none_is_lost(
     assert not set(train) & set(test)
     assert sorted(train + test) == names
     assert train and test
+
+
+@pytest.mark.parametrize("test_fraction", [0.0, 1.0, -0.2, 1.5])
+def test_a_test_fraction_outside_zero_and_one_is_rejected(test_fraction: float) -> None:
+    with pytest.raises(ValueError, match="test_fraction"):
+        split_by_episode(["a", "b", "c"], test_fraction, seed=0)
+
+
+def test_one_episode_cannot_be_split() -> None:
+    with pytest.raises(ValueError, match="at least two"):
+        split_by_episode(["a"], 0.5, seed=0)
