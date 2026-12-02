@@ -20,6 +20,15 @@ class RecordedEpisode:
     arm: Arm
     success: bool
 
+    def __post_init__(self) -> None:
+        """Check the arrays once, so code using an episode does not have to."""
+        if len(self.times) == 0:
+            raise ValueError(f"{self.name}: has no frames")
+        if len(self.states) != len(self.times):
+            raise ValueError(
+                f"{self.name}: {len(self.states)} states but {len(self.times)} timestamps"
+            )
+
 
 def load_episode(npz_path: Path) -> RecordedEpisode:
     """Read `episode_000.npz` and the `episode_000.json` next to it."""
