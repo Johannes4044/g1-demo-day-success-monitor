@@ -101,3 +101,10 @@ def test_the_monitor_sees_exactly_the_prefixes_a_model_is_trained_on(
     assert len(predictor.seen) == len(expected)
     for seen, wanted in zip(predictor.seen, expected, strict=True):
         np.testing.assert_allclose(seen, wanted)
+
+
+def test_an_episode_without_frames_cannot_be_judged() -> None:
+    monitor = LiveMonitor(StubPredictor(), Arm.LEFT)
+
+    with pytest.raises(ValueError, match="empty"):
+        monitor.finish(actual_success=True)
