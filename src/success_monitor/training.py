@@ -22,3 +22,10 @@ def prefix_dataset(
             labels.append(recorded.success)
             names.append(recorded.name)
     return np.array(rows), np.array(labels), names
+
+
+def split_by_episode(
+    names: list[str], test_fraction: float, seed: int
+) -> tuple[list[str], list[str]]:
+    """Split episode names into train and test, so no episode is in both."""
+    raise NotImplementedError
