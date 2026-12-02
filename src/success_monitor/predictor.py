@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Protocol
 
 from success_monitor.frame import FloatArray
@@ -44,3 +45,12 @@ class SklearnPredictor:
         """The model's probability of the class True for one row of features."""
         success_column = list(self._model.classes_).index(True)
         return float(self._model.predict_proba(features.reshape(1, -1))[0, success_column])
+
+    def save(self, path: Path) -> None:
+        """Write the model to a file."""
+        raise NotImplementedError
+
+    @classmethod
+    def load(cls, path: Path) -> "SklearnPredictor":
+        """Read a model written by `save`."""
+        raise NotImplementedError
