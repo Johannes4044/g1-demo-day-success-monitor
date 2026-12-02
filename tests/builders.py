@@ -1,6 +1,9 @@
 """Small helpers that build test data by hand, without files or a simulator."""
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -46,3 +49,20 @@ class RecordingPredictor:
         """Remember the row; always 0.5."""
         self.seen.append(features)
         return 0.5
+
+
+def write_episode(
+    directory: Path,
+    name: str,
+    joint_values: FloatArray,
+    frame_times: FloatArray,
+    arm: str = "left",
+    success: bool = True,
+) -> Path:
+    """Write an episode in the simulator's format: name.npz and name.json."""
+    npz = directory / f"{name}.npz"
+    arrays: dict[str, Any] = {"observation.state": joint_values, "timestamp": frame_times}
+    np.savez(npz, **arrays)
+    meta = {"episode": {"arm": arm}, "outcome": {"success": success}}
+    (directory / f"{name}.json").write_text(json.dumps(meta))
+    return npz
