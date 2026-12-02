@@ -42,4 +42,5 @@ class SklearnPredictor:
 
     def probability(self, features: FloatArray) -> float:
         """The model's probability of the class True for one row of features."""
-        return float(self._model.predict_proba(features.reshape(1, -1))[0, 1])
+        success_column = list(self._model.classes_).index(True)
+        return float(self._model.predict_proba(features.reshape(1, -1))[0, success_column])
