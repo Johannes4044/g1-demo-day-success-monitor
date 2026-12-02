@@ -4,7 +4,7 @@ import pytest
 from builders import states, times, write_episode
 
 from success_monitor.arm import Arm
-from success_monitor.episodes import load_episode
+from success_monitor.episodes import load_episode, load_episodes
 
 pytestmark = pytest.mark.integration
 
@@ -33,3 +33,17 @@ def test_an_episode_without_frames_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="no frames"):
         load_episode(npz)
+
+
+def test_every_episode_in_a_directory_is_read_in_name_order(tmp_path: Path) -> None:
+    for name in ["episode_002", "episode_000", "episode_001"]:
+        write_episode(tmp_path, name, states(5), times(5))
+
+    episodes = load_episodes(tmp_path)
+
+    assert [e.name for e in episodes] == ["episode_000", "episode_001", "episode_002"]
+
+
+def test_a_directory_without_episodes_is_an_error_not_an_empty_list(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match=r"no \*\.npz"):
+        load_episodes(tmp_path)

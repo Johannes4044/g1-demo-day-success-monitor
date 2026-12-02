@@ -43,3 +43,8 @@ def load_episode(npz_path: Path) -> RecordedEpisode:
         arm=Arm(meta["episode"]["arm"]),
         success=bool(meta["outcome"]["success"]),
     )
+
+
+def load_episodes(directory: Path) -> list[RecordedEpisode]:
+    """Every episode in `directory`, in name order."""
+    raise NotImplementedError
