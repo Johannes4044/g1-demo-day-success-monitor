@@ -27,5 +27,11 @@ def prefix_dataset(
 def split_by_episode(
     names: list[str], test_fraction: float, seed: int
 ) -> tuple[list[str], list[str]]:
-    """Split episode names into train and test, so no episode is in both."""
-    raise NotImplementedError
+    """Split episode names into train and test, so no episode is in both.
+
+    Splitting rows instead would put early prefixes of an episode in training and later ones
+    of the same episode in the test set: data leakage.
+    """
+    shuffled = [str(n) for n in np.random.default_rng(seed).permutation(sorted(names))]
+    test_count = min(max(round(len(names) * test_fraction), 1), len(names) - 1)
+    return sorted(shuffled[test_count:]), sorted(shuffled[:test_count])
