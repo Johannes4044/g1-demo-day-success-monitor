@@ -47,4 +47,7 @@ def load_episode(npz_path: Path) -> RecordedEpisode:
 
 def load_episodes(directory: Path) -> list[RecordedEpisode]:
     """Every episode in `directory`, in name order."""
-    raise NotImplementedError
+    paths = sorted(directory.glob("*.npz"))
+    if not paths:
+        raise FileNotFoundError(f"no *.npz episodes in {directory}")
+    return [load_episode(path) for path in paths]
