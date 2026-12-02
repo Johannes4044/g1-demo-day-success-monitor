@@ -2,11 +2,15 @@
 
 import numpy as np
 import numpy.typing as npt
+from sklearn.ensemble import RandomForestClassifier
 
 from success_monitor.episodes import RecordedEpisode
 from success_monitor.features import prefix_ends, prefix_features
 from success_monitor.frame import FloatArray
 from success_monitor.predictor import SklearnPredictor
+
+FOREST_TREES = 200
+FOREST_MIN_LEAF = 5  # rows of one episode look alike; small leaves would memorise episodes
 
 
 def prefix_dataset(
@@ -46,4 +50,13 @@ def train_predictor(
     episodes: list[RecordedEpisode], interval: float, seed: int
 ) -> SklearnPredictor:
     """Fit a random forest on every prefix of the given episodes."""
-    raise NotImplementedError
+    rows, labels, _ = prefix_dataset(episodes, interval)
+    if labels.all() or not labels.any():
+        raise ValueError("training needs both successful and failed episodes")
+    forest = RandomForestClassifier(
+        n_estimators=FOREST_TREES,
+        min_samples_leaf=FOREST_MIN_LEAF,
+        random_state=seed,
+        n_jobs=-1,
+    )
+    return SklearnPredictor(forest.fit(rows, labels))
