@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
+import joblib
+
 from success_monitor.frame import FloatArray
 
 
@@ -48,9 +50,12 @@ class SklearnPredictor:
 
     def save(self, path: Path) -> None:
         """Write the model to a file."""
-        raise NotImplementedError
+        joblib.dump(self._model, path)
 
     @classmethod
     def load(cls, path: Path) -> "SklearnPredictor":
-        """Read a model written by `save`."""
-        raise NotImplementedError
+        """Read a model written by `save`.
+
+        Loading runs pickled code: only load files this project wrote, never downloaded ones.
+        """
+        return cls(joblib.load(path))
