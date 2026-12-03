@@ -68,3 +68,22 @@ def test_a_tiny_test_fraction_still_holds_out_exactly_one_episode() -> None:
     _, test = split_by_episode([f"e{i}" for i in range(10)], 0.01, seed=0)
 
     assert len(test) == 1
+
+
+def test_the_final_score_uses_the_last_prefix_not_an_earlier_one() -> None:
+    # three prefixes: wrong, right, wrong; only the last one counts for the verdict
+    result = evaluate(StubPredictor(answers=[0.1, 0.9, 0.1]), [episode("a", True)], 1.0)
+
+    assert result.final_accuracy == 0.0
+
+
+def test_a_probability_of_exactly_one_half_is_scored_as_a_success_guess() -> None:
+    result = evaluate(StubPredictor(answers=[0.5]), [episode("a", True)], 1.0)
+
+    assert result.final_accuracy == 1.0
+
+
+def test_a_set_without_failures_scores_the_missing_class_as_zero_not_as_perfect() -> None:
+    result = evaluate(StubPredictor(answers=[0.9]), [episode("a", True)], 1.0)
+
+    assert result.final_macro_f1 == pytest.approx(0.5)  # F1 1.0 for success, 0.0 for failure
