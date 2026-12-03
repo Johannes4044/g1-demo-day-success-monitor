@@ -15,3 +15,11 @@ Why things are the way they are, one entry per decision.
   judged twice, once live and once in `finish`. `finish` now reuses that answer.
 - **Floating-point time.** `3 * 0.1` is `0.30000000000000004`. Comparing cut times exactly
   skipped the frame at 0.3 s; both sides now compare with `TIME_TOLERANCE_S`.
+- **Mutation testing** (`uv run mutmut run`, 529 mutants): first run, 82 survived. Each
+  real gap got a test: the split and the forest were not checked for reproducibility, the
+  scoring could have read the wrong prefix, float32 files could have stayed float32, and
+  the command line's defaults were untested. After that, 465 killed and 60 survived. The rest
+  are equivalent or not worth a test: error-message text the tests match by substring,
+  `>=` against `>` across a 1e-9 s tolerance, numpy defaults (`side="left"`, `astype(None)`
+  is float64), forest sizes, help strings, and file names that only differ in case
+  (macOS file systems ignore case).
