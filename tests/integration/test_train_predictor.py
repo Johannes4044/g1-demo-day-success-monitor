@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 from builders import episode
 
@@ -27,3 +28,14 @@ def test_training_needs_both_successes_and_failures() -> None:
 
 def whole(recorded: RecordedEpisode) -> FloatArray:
     return prefix_features(recorded.times, recorded.states, recorded.arm)
+
+
+def test_the_same_seed_trains_the_same_model() -> None:
+    rng = np.random.default_rng(0)
+    episodes = [episode(f"e{i}", bool(i % 2), float(rng.normal())) for i in range(10)]
+    probe = whole(episode("probe", True, 0.3))
+
+    first = train_predictor(episodes, 1.0, seed=3).probability(probe)
+    second = train_predictor(episodes, 1.0, seed=3).probability(probe)
+
+    assert first == second
