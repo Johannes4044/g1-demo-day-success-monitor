@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 import pytest
 from builders import states, times, write_episode
 
@@ -47,3 +48,14 @@ def test_every_episode_in_a_directory_is_read_in_name_order(tmp_path: Path) -> N
 def test_a_directory_without_episodes_is_an_error_not_an_empty_list(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match=r"no \*\.npz"):
         load_episodes(tmp_path)
+
+
+def test_float32_recordings_are_read_as_float64(tmp_path: Path) -> None:
+    npz = write_episode(
+        tmp_path, "episode_000", states(5).astype(np.float32), times(5).astype(np.float32)
+    )
+
+    episode = load_episode(npz)
+
+    assert episode.states.dtype == np.float64
+    assert episode.times.dtype == np.float64
