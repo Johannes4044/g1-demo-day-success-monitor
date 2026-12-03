@@ -26,11 +26,19 @@ def prefix_dataset(
     """
     rows, labels, names = [], [], []
     for recorded in episodes:
-        for end in prefix_ends(recorded.times, interval):
-            rows.append(prefix_features(recorded.times[:end], recorded.states[:end], recorded.arm))
-            labels.append(recorded.success)
-            names.append(recorded.name)
+        episode_rows = prefix_rows(recorded, interval)
+        rows += episode_rows
+        labels += [recorded.success] * len(episode_rows)
+        names += [recorded.name] * len(episode_rows)
     return np.array(rows), np.array(labels), names
+
+
+def prefix_rows(recorded: RecordedEpisode, interval: float) -> list[FloatArray]:
+    """The feature rows of one episode, at the cuts LiveMonitor would predict at."""
+    return [
+        prefix_features(recorded.times[:end], recorded.states[:end], recorded.arm)
+        for end in prefix_ends(recorded.times, interval)
+    ]
 
 
 def split_by_episode(
@@ -81,11 +89,8 @@ def evaluate(predictor: Predictor, episodes: list[RecordedEpisode], interval: fl
     final_truth, final_guess = [], []
     for recorded in episodes:
         guesses = [
-            predictor.probability(
-                prefix_features(recorded.times[:end], recorded.states[:end], recorded.arm)
-            )
-            >= DEFAULT_THRESHOLD
-            for end in prefix_ends(recorded.times, interval)
+            predictor.probability(row) >= DEFAULT_THRESHOLD
+            for row in prefix_rows(recorded, interval)
         ]
         for k, guess in enumerate(guesses, start=1):
             right_by_second.setdefault(k, []).append(guess == recorded.success)
