@@ -48,7 +48,7 @@ def test_without_options_the_model_goes_to_models_and_a_fifth_is_held_out(
     report = json.loads((tmp_path / "models" / "report.json").read_text())
     assert (tmp_path / "models" / "predictor.joblib").exists()
     assert len(report["test_episodes"]) == 2
-    assert report["seed"] == 0
+    assert (report["seed"], report["interval_s"], report["data"]) == (0, 1.0, str(data))
     assert "8 training and 2 test episodes" in capsys.readouterr().out
 
 
