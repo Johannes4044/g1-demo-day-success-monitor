@@ -18,6 +18,11 @@ simulator + policy --frames--> live.py (EpisodeHook) --> LiveMonitor --> events 
 
 ## Live, on omacode (RTX 3080)
 
+`demo/omacode.sh`, run on the Mac in the repository root, does all of it: fetches the joint
+data of the 200 VLA episodes, trains `models/vla.joblib` on them, copies code and model over,
+adds scikit-learn to `pydeps` if missing, and starts the screen as the user service
+`g1-demo-screen`. By hand:
+
 Environment: the shared `~/so101/.venv` (torch, lerobot 0.6.1) used read-only, plus
 `~/g1-demo/pydeps` (MuJoCo 3.12, imageio, scikit-learn and what it needs), g1-datagen at
 9621bb7 in `~/g1-demo/g1-datagen`, and `~/g1-demo/vla_policy.py` (the v7 checkpoint wrapper).
