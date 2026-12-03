@@ -5,11 +5,13 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import f1_score
 
 from success_monitor.episodes import RecordedEpisode
 from success_monitor.features import prefix_ends, prefix_features
 from success_monitor.frame import FloatArray
 from success_monitor.predictor import Predictor, SklearnPredictor
+from success_monitor.verdict import DEFAULT_THRESHOLD
 
 FOREST_TREES = 200
 FOREST_MIN_LEAF = 5  # rows of one episode look alike; small leaves would memorise episodes
@@ -75,4 +77,26 @@ class Evaluation:
 
 def evaluate(predictor: Predictor, episodes: list[RecordedEpisode], interval: float) -> Evaluation:
     """Judge every prefix of every episode and score the guesses."""
-    raise NotImplementedError
+    right_by_second: dict[int, list[bool]] = {}
+    final_truth, final_guess = [], []
+    for recorded in episodes:
+        guesses = [
+            predictor.probability(
+                prefix_features(recorded.times[:end], recorded.states[:end], recorded.arm)
+            )
+            >= DEFAULT_THRESHOLD
+            for end in prefix_ends(recorded.times, interval)
+        ]
+        for k, guess in enumerate(guesses, start=1):
+            right_by_second.setdefault(k, []).append(guess == recorded.success)
+        final_truth.append(recorded.success)
+        final_guess.append(guesses[-1])
+    return Evaluation(
+        accuracy_by_second={k: float(np.mean(v)) for k, v in right_by_second.items()},
+        final_accuracy=float(np.mean(np.equal(final_truth, final_guess))),
+        final_macro_f1=float(
+            f1_score(
+                final_truth, final_guess, average="macro", labels=[False, True], zero_division=0
+            )
+        ),
+    )
