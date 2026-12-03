@@ -1,5 +1,7 @@
 """Train a predictor on the prefixes of recorded episodes, and measure how early it knows."""
 
+from dataclasses import dataclass
+
 import numpy as np
 import numpy.typing as npt
 from sklearn.ensemble import RandomForestClassifier
@@ -7,7 +9,7 @@ from sklearn.ensemble import RandomForestClassifier
 from success_monitor.episodes import RecordedEpisode
 from success_monitor.features import prefix_ends, prefix_features
 from success_monitor.frame import FloatArray
-from success_monitor.predictor import SklearnPredictor
+from success_monitor.predictor import Predictor, SklearnPredictor
 
 FOREST_TREES = 200
 FOREST_MIN_LEAF = 5  # rows of one episode look alike; small leaves would memorise episodes
@@ -60,3 +62,17 @@ def train_predictor(
         n_jobs=-1,
     )
     return SklearnPredictor(forest.fit(rows, labels))
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    """How well a predictor judged a set of episodes."""
+
+    accuracy_by_second: dict[int, float]  # k -> share right on the k-th prefix of each episode
+    final_accuracy: float  # share right on whole episodes, the on-screen verdict
+    final_macro_f1: float  # the same, balanced between successes and failures
+
+
+def evaluate(predictor: Predictor, episodes: list[RecordedEpisode], interval: float) -> Evaluation:
+    """Judge every prefix of every episode and score the guesses."""
+    raise NotImplementedError

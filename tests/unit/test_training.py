@@ -1,9 +1,9 @@
 import pytest
-from builders import episode
+from builders import StubPredictor, episode
 from hypothesis import given
 from hypothesis import strategies as st
 
-from success_monitor.training import prefix_dataset, split_by_episode
+from success_monitor.training import evaluate, prefix_dataset, split_by_episode
 
 pytestmark = pytest.mark.unit
 
@@ -45,3 +45,14 @@ def test_a_test_fraction_outside_zero_and_one_is_rejected(test_fraction: float) 
 def test_one_episode_cannot_be_split() -> None:
     with pytest.raises(ValueError, match="at least two"):
         split_by_episode(["a"], 0.5, seed=0)
+
+
+def test_a_predictor_that_always_says_success_is_scored_per_second_and_at_the_end() -> None:
+    episodes = [episode("a", success=True), episode("b", success=False, frames=40)]
+
+    result = evaluate(StubPredictor(answers=[0.9]), episodes, interval=1.0)
+
+    # a has prefixes 1, 2, 3 (all right); b has prefixes 1, 2 (both wrong)
+    assert result.accuracy_by_second == {1: 0.5, 2: 0.5, 3: 1.0}
+    assert result.final_accuracy == pytest.approx(0.5)
+    assert result.final_macro_f1 == pytest.approx((2 / 3 + 0) / 2)
