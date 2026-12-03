@@ -23,3 +23,6 @@ Why things are the way they are, one entry per decision.
   `>=` against `>` across a 1e-9 s tolerance, numpy defaults (`side="left"`, `astype(None)`
   is float64), forest sizes, help strings, and file names that only differ in case
   (macOS file systems ignore case).
+- **Works on my machine.** The system tests passed locally and failed in CI: `.gitignore`'s
+  `data/` also matched `tests/data/`, so the recorded episodes were never committed. Anchored
+  rules (`/data/`) fix it. A clean CI checkout is the only place this shows.
