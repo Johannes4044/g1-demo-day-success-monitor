@@ -56,3 +56,15 @@ def test_a_predictor_that_always_says_success_is_scored_per_second_and_at_the_en
     assert result.accuracy_by_second == {1: 0.5, 2: 0.5, 3: 1.0}
     assert result.final_accuracy == pytest.approx(0.5)
     assert result.final_macro_f1 == pytest.approx((2 / 3 + 0) / 2)
+
+
+def test_the_same_seed_gives_the_same_split() -> None:
+    names = [f"episode_{i:03d}" for i in range(50)]
+
+    assert split_by_episode(names, 0.2, seed=7) == split_by_episode(names, 0.2, seed=7)
+
+
+def test_a_tiny_test_fraction_still_holds_out_exactly_one_episode() -> None:
+    _, test = split_by_episode([f"e{i}" for i in range(10)], 0.01, seed=0)
+
+    assert len(test) == 1
