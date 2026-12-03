@@ -5,6 +5,6 @@ __pycache__/
 .ruff_cache/
 .hypothesis/
 .coverage
-data/
-models/
-mutants/
+/data/
+/models/
+/mutants/

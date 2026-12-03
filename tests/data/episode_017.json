@@ -1,0 +1,11 @@
+{
+ "task": "pick up the red cube and drop it in the purple tray",
+ "episode": {
+  "arm": "left"
+ },
+ "outcome": {
+  "success": false,
+  "reason": "red_cube is beside the purple_tray"
+ },
+ "source": "g1-datasets/place_perturbed_400 (scripted expert, simulation)"
+}

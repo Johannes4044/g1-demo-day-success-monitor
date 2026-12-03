@@ -1,0 +1,11 @@
+{
+ "task": "move the yellow ball to the purple tray",
+ "episode": {
+  "arm": "left"
+ },
+ "outcome": {
+  "success": false,
+  "reason": "yellow_ball is beside the purple_tray"
+ },
+ "source": "g1-datasets/place_perturbed_400 (scripted expert, simulation)"
+}

@@ -1,0 +1,11 @@
+{
+ "task": "put the red cube in the purple tray",
+ "episode": {
+  "arm": "left"
+ },
+ "outcome": {
+  "success": true,
+  "reason": "red_cube rests in the purple_tray"
+ },
+ "source": "g1-datasets/place_perturbed_400 (scripted expert, simulation)"
+}

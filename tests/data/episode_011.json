@@ -1,0 +1,11 @@
+{
+ "task": "place the blue cylinder into the purple tray",
+ "episode": {
+  "arm": "right"
+ },
+ "outcome": {
+  "success": false,
+  "reason": "blue_can is beside the purple_tray"
+ },
+ "source": "g1-datasets/place_perturbed_400 (scripted expert, simulation)"
+}

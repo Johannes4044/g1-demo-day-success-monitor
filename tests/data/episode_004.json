@@ -1,0 +1,11 @@
+{
+ "task": "place the yellow sphere into the white tray",
+ "episode": {
+  "arm": "right"
+ },
+ "outcome": {
+  "success": true,
+  "reason": "yellow_ball rests in the white_tray"
+ },
+ "source": "g1-datasets/place_perturbed_400 (scripted expert, simulation)"
+}
