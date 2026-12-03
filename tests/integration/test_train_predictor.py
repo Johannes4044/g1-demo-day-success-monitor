@@ -38,4 +38,5 @@ def test_the_same_seed_trains_the_same_model() -> None:
     first = train_predictor(episodes, 1.0, seed=3).probability(probe)
     second = train_predictor(episodes, 1.0, seed=3).probability(probe)
 
-    assert first == second
+    # the forest averages its trees in parallel, in any order: equal up to rounding
+    assert first == pytest.approx(second, abs=1e-12)
